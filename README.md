@@ -132,18 +132,6 @@ Wymagany jest Python 3 z dołączonym Tkinterem. Na Windowsie najłatwiej pobra�
 - Rozkład trafień jest dwumianowy: przy `n` rzędach prawdopodobieństwo kieszeni `k` to `C(n,k) / 2ⁿ`. Mnożniki są symetryczne i kształtowane poziomem ryzyka; obliczenia są normalizowane do teoretycznego RTP 97% przed zaokrągleniem wypłaty do grosza. Wyższe ryzyko mocniej przesuwa potencjalną wypłatę na skraje planszy.
 - Przycisk pozostaje aktywny podczas spadania kulek, więc możesz puszczać kolejne bez czekania. Jednocześnie może lecieć do 250 kulek; stawka jest pobierana osobno przy każdym zrzucie, a każda wypłata rozlicza się niezależnie. Dostępne są opcjonalne Turbo, dźwięk, statystyki sesji i historia ostatnich wyników. Saldo, ustawienia oraz historia zapisują się we wspólnym portfelu kasyna.
 
-### Matematyka i testy
-
-Silnik gry znajduje się w `golden_seam/engine.py`, rozkłady symboli i wypłat w `golden_seam/config.py`, a deterministyczny symulator w `golden_seam/simulator.py`.
-
-```powershell
-py -m unittest discover -s tests -p 'test_golden_seam*.py' -v
-py -m golden_seam.simulator --spins 1000000 --buy-count 10000 --seed 90821
-```
-
-Raport symulatora osobno podaje RTP gry podstawowej oraz obu zakupów bonusu. Do testów można przekazać stały seed.
-
-Kalibracja seedem `90821` (1 000 000 spinów podstawowych oraz po 10 000 zakupów każdego wariantu): gra podstawowa zwróciła **96,08% RTP**, Standard Bonus **90,21%**, a Super Bonus **93,47%**. Średnia pula naturalnego bonusu wyniosła 78,94× stawki, średnia długość 10,68 spinów, a średni mnożnik końcowy ×12,68. To wynik konkretnej symulacji, nie gwarancja dla pojedynczej rozgrywki.
 
 ## Pliki
 
