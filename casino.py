@@ -109,18 +109,21 @@ class CasinoApp:
                  font=("Segoe UI", 8, "bold")).pack(side="left")
         tk.Label(hero, text="Wybierz swoją grę", bg="#080f1c", fg=WHITE,
                  font=("Segoe UI", 27, "bold")).pack(anchor="w")
-        tk.Label(hero, text="Dziewięć gier. Jeden portfel. Twój wieczór przy stole zaczyna się tutaj.",
+        tk.Label(hero, text="Dwanaście gier. Jeden portfel. Twój wieczór przy stole zaczyna się tutaj.",
                  bg="#080f1c", fg="#9babc0", font=("Segoe UI", 10)).pack(anchor="w", pady=(4, 0))
 
         card_specs = [
             ("♠", "BLACKJACK", "STÓŁ KLASYCZNY", "Pięć pól zakładu i własne decyzje dla każdej ręki.", "OTWÓRZ STÓŁ", self.open_blackjack, "#e4bd70"),
+            ("♦", "DOUBLE EXPOSURE", "BLACKJACK  ·  ODKRYTY KRUPIER", "Obie karty krupiera odkryte, BJ 1:1, remis dla krupiera i H17.", "OTWÓRZ STÓŁ", self.open_double_exposure, "#63d2d6"),
+            ("♛", "BACCARAT", "PUNTO BANCO  ·  8 TALII", "Gracz, Bankier, Remis i zakłady na pary z mapą wyników.", "OTWÓRZ STÓŁ", self.open_baccarat, "#f07b8a"),
             ("◉", "RULETKA", "KOŁO EUROPEJSKIE", "Liczby, splity, corner i pełny układ zakładów.", "ZAKRĘĆ KOŁEM", self.open_roulette, "#e47a83"),
+            ("⚄", "CRAPS", "KOŚCI  ·  VEGAS RULES", "Animowane rzuty kośćmi: Pass, Odds, Place, Field i Hardways.", "RZUĆ KOŚĆMI", self.open_craps, "#ef747f"),
+            ("♠", "SILESIAN POKER", "TEXAS HOLD’EM", "Stół multiplayer dla 2–8 graczy.", "OTWÓRZ POKERA", self.open_poker, "#7ec6a4"),
             ("✦", "ASTRAL VAULT", "SLOT  ·  FREE SPINS", "Kosmiczne bębny, scatter i bonusowe spiny.", "OTWÓRZ SLOT", self.open_slot, "#a99bff"),
             ("⚒", "THE GOLDEN SEAM", "SLOT  ·  CASCADE", "Górnicza wyprawa z runami i mnożnikiem bonusu.", "ZEJDŹ DO KOPALNI", self.open_golden_seam, "#efc776"),
-            ("♠", "SILESIAN POKER", "TEXAS HOLD’EM", "Stół multiplayer dla 2–8 graczy.", "OTWÓRZ POKERA", self.open_poker, "#7ec6a4"),
+            ("♞", "WYŚCIGI KONNE", "PADOK  ·  KURSY", "Obstaw konie i oglądaj animowany wyścig.", "WEJDŹ NA TOR", self.open_horse_racing, "#e1bd69"),
             ("✥", "MINY", "KRYPTY  ·  CASH OUT", "Odkrywaj kryształy i wypłać przed trafieniem miny.", "WEJDŹ NA POLE", self.open_mines, "#72dff0"),
             ("↗", "CRASH", "WYKRES  ·  CASH OUT", "Wypłać rosnący mnożnik, zanim runda pęknie.", "URUCHOM CRASH", self.open_crash, "#56e6d3"),
-            ("♞", "WYŚCIGI KONNE", "PADOK  ·  KURSY", "Obstaw konie i oglądaj animowany wyścig.", "WEJDŹ NA TOR", self.open_horse_racing, "#e1bd69"),
             ("◉", "PLINKO", "PIRAMIDA  ·  250 KULEK", "Dobierz rzędy i ryzyko, puszczaj kulki seriami.", "ZRZUĆ KULKĘ", self.open_plinko, "#70dce3"),
         ]
 
@@ -138,13 +141,18 @@ class CasinoApp:
         grid.bind("<Configure>", lambda _event: grid_canvas.configure(scrollregion=grid_canvas.bbox("all")))
         grid_canvas.bind("<Configure>", lambda event: grid_canvas.itemconfigure(grid_id, width=event.width))
 
-        columns = 3
-        for column in range(columns):
-            grid.grid_columnconfigure(column, weight=1, uniform="casino-cards")
+        cards_per_row = 3
+        subcolumns = cards_per_row * 2
+        for subcolumn in range(subcolumns):
+            grid.grid_columnconfigure(subcolumn, weight=1, uniform="casino-cards")
+        total_cards = len(card_specs)
         for index, spec in enumerate(card_specs):
-            row, column = divmod(index, columns)
-            grid.grid_rowconfigure(row, minsize=190, weight=1, uniform="casino-rows")
-            self.game_card(grid, *spec, row=row, column=column)
+            row, pos = divmod(index, cards_per_row)
+            row_start = row * cards_per_row
+            row_count = min(cards_per_row, total_cards - row_start)
+            offset = cards_per_row - row_count
+            grid.grid_rowconfigure(row, minsize=172, weight=1, uniform="casino-rows")
+            self.game_card(grid, *spec, row=row, column=offset + pos * 2, columnspan=2)
 
         def bind_scroll(widget):
             widget.bind("<MouseWheel>", lambda event: (
@@ -177,13 +185,13 @@ class CasinoApp:
             self.refresh_wallet()
 
     def game_card(self, parent, icon, title, category, description, button_text, command,
-                  accent, *, row, column):
+                  accent, *, row, column, columnspan=1):
         card = tk.Frame(parent, bg="#101a2b", highlightbackground="#25344a", highlightthickness=1,
-                        height=184, bd=0)
-        card.grid(row=row, column=column, sticky="nsew", padx=7, pady=7)
+                        height=166, bd=0)
+        card.grid(row=row, column=column, columnspan=columnspan, sticky="nsew", padx=7, pady=6)
         card.grid_propagate(False)
         inner = tk.Frame(card, bg="#101a2b")
-        inner.pack(fill="both", expand=True, padx=14, pady=12)
+        inner.pack(fill="both", expand=True, padx=14, pady=11)
 
         top = tk.Frame(inner, bg="#101a2b")
         top.pack(fill="x")
@@ -194,13 +202,15 @@ class CasinoApp:
                  font=("Segoe UI", 7, "bold")).pack(side="right", padx=(5, 0))
 
         tk.Label(inner, text=title, bg="#101a2b", fg=WHITE,
-                 font=("Segoe UI", 13, "bold"), anchor="w").pack(fill="x", pady=(9, 2))
-        tk.Label(inner, text=description, bg="#101a2b", fg="#9aaac0",
-                 font=("Segoe UI", 9), wraplength=235, justify="left", anchor="nw").pack(fill="both", expand=True)
+                 font=("Segoe UI", 13, "bold"), anchor="w").pack(fill="x", pady=(8, 2))
+        desc_label = tk.Label(inner, text=description, bg="#101a2b", fg="#9aaac0",
+                              font=("Segoe UI", 9), wraplength=340, justify="left", anchor="nw")
+        desc_label.pack(fill="both", expand=True)
+        inner.bind("<Configure>", lambda event, lbl=desc_label: lbl.configure(wraplength=max(180, event.width - 8)))
         tk.Button(inner, text=f"{button_text}   ›", command=command,
                   bg="#d8b66d", fg="#10202a", activebackground="#f0d48b",
                   activeforeground="#10202a", relief="flat", font=("Segoe UI", 8, "bold"),
-                  padx=10, pady=7, cursor="hand2", anchor="w").pack(fill="x", pady=(8, 0))
+                  padx=10, pady=7, cursor="hand2", anchor="w").pack(fill="x", pady=(6, 0))
 
     def refresh_wallet(self):
         if hasattr(self, "wallet_label") and self.wallet_label.winfo_exists():
@@ -210,6 +220,24 @@ class CasinoApp:
         self.root.withdraw()
         self.game_window = tk.Toplevel(self.root)
         BlackjackApp(self.game_window, casino=self)
+
+    def open_double_exposure(self):
+        from double_exposure import DoubleExposureApp
+        self.root.withdraw()
+        self.game_window = tk.Toplevel(self.root)
+        DoubleExposureApp(self.game_window, casino=self)
+
+    def open_baccarat(self):
+        from baccarat import BaccaratApp
+        self.root.withdraw()
+        self.game_window = tk.Toplevel(self.root)
+        BaccaratApp(self.game_window, casino=self)
+
+    def open_craps(self):
+        from craps import CrapsApp
+        self.root.withdraw()
+        self.game_window = tk.Toplevel(self.root)
+        CrapsApp(self.game_window, casino=self)
 
     def open_roulette(self):
         self.root.withdraw()

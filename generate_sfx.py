@@ -84,6 +84,30 @@ def reels(t):
     return env*(.18*hum+pulse)
 
 
+def dice(t):
+    result = 0.0
+    hits = [
+        (0.02, 1480, 0.42, 42),
+        (0.09, 1720, 0.36, 46),
+        (0.18, 1280, 0.55, 36),  # backboard impact
+        (0.24, 1610, 0.44, 40),
+        (0.35, 1390, 0.34, 44),
+        (0.47, 1520, 0.24, 48),
+        (0.58, 1240, 0.16, 52),
+    ]
+    for start, freq, gain, decay in hits:
+        age = t - start
+        if age >= 0:
+            env = math.exp(-age * decay)
+            clack = (
+                math.sin(2 * math.pi * freq * age)
+                + 0.45 * math.sin(2 * math.pi * (freq * 1.83) * age)
+                + 0.22 * RNG.uniform(-1, 1)
+            )
+            result += gain * env * clack
+    return result * 0.65
+
+
 if __name__ == "__main__":
     write("card", .32, card)
     write("chip", .52, chip)
@@ -91,4 +115,5 @@ if __name__ == "__main__":
     write("ball", 1.3, ball)
     write("win", 1.55, win)
     write("reels", 1.1, reels)
+    write("dice", .72, dice)
     print(f"Created sound effects in {OUT}")

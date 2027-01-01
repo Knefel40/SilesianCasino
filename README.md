@@ -1,6 +1,6 @@
 # Stół 21 · Kasyno
 
-Desktopowe kasyno z Blackjackiem, europejską ruletką, dwoma slotami (Astral Vault i The Golden Seam), pokerem Silesian Poker, grą Miny, Crash, wyścigami konnymi i Plinko. Wszystkie gry korzystają ze wspólnego salda. Aplikacja używa Tkintera i nie wymaga dodatkowych bibliotek.
+Desktopowe kasyno z Blackjackiem, Blackjackiem Double Exposure, Baccaratem (Punto Banco), europejską ruletką, Crapsem, dwoma slotami (Astral Vault i The Golden Seam), pokerem Silesian Poker, grą Miny, Crash, wyścigami konnymi i Plinko. Wszystkie gry korzystają ze wspólnego salda. Aplikacja używa Tkintera i nie wymaga dodatkowych bibliotek.
 
 ## Uruchomienie
 
@@ -23,6 +23,41 @@ Wymagany jest Python 3 z dołączonym Tkinterem. Na Windowsie najłatwiej pobra�
 - Pełny ekran włącza przycisk w górnym pasku lub F11; Escape go wyłącza.
 - Saldo zapisuje się lokalnie i wraca przy następnym uruchomieniu. W Windowsie plik zapisu znajduje się w `%APPDATA%\BlackjackStol21\save.json`. Po wyczerpaniu budżetu przycisk „Nowa gra · 5000 zł” rozpoczyna świeżą grę.
 - Początkowy budżet: 5000 zł. Gra działa lokalnie i nie używa prawdziwych pieniędzy.
+
+## Double Exposure Blackjack
+
+- Osobny stół blackjacka, w którym **obie karty krupiera są odkryte od samego początku rozdania**.
+- Blackjack wypłaca **1:1** zamiast 3:2.
+- Krupier wygrywa wszystkie remisy, z wyjątkiem remisu naturalnych blackjacków (wtedy zakład wraca jako push).
+- Krupier dobiera na miękkim 17 (**H17**), a przy naturalnym blackjacku gracza na wszystkich aktywnych rękach rozliczenie następuje od razu.
+- Podwojenie (Double) jest dozwolone wyłącznie na twardych 9, 10 lub 11 przy pierwszych dwóch kartach przed splitem (brak DAS).
+- Split jest możliwy dla dowolnych dwóch kart tej samej wartości punktowej (np. `10 + J`, `Q + K` lub pary) do 4 rąk na jednym polu; po splicie asów każda ręka dostaje jedną kartę.
+- Stół zachowuje pięć pól zakładu, przeciąganie żetonów, cofanie prawym przyciskiem, powtarzanie zakładów, pełny ekran, efekty dźwiękowe, wspólny portfel oraz własny ekran ładowania.
+
+## Baccarat (Punto Banco)
+
+- Klasyczny Baccarat Punto Banco rozgrywany z **8 talii** (416 kart) z automatycznym przetasowaniem po osiągnięciu karty cięcia.
+- Wartości kart: As = 1, 2–9 = nominał, 10/J/Q/K = 0; punktacja ręki to cyfra jedności sumy (modulo 10).
+- Natural 8 lub 9 z dwóch pierwszych kart natychmiast kończy rozdanie. W pozostałych przypadkach stosowane są oficjalne zasady dobierania trzeciej karty dla Gracza (0–5 dobiera, 6–7 stoi) i Bankiera (pełna tabela Punto Banco).
+- Dostępne zakłady i wypłaty:
+  - **Gracz (1:1)** — zwrot stawki przy Remisie.
+  - **Bankier (0,95:1, prowizja 5% od wygranej)** — zwrot stawki przy Remisie.
+  - **Remis (8:1)** — wygrywa przy równej liczbie punktów.
+  - **Para Gracza / Para Bankiera (11:1)** — wygrywa, gdy dwie pierwsze karty danej strony mają tę samą figurę.
+- Żetony (5–500 zł) można stawiać kliknięciem lub przeciągnięciem na wybrane pole; prawy klik cofa ostatni żeton z pola. Dostępne są też **Cofnij**, **Wyczyść**, **×2**, **Powtórz**, **Powtórz i graj**, **Turbo**, przełącznik dźwięku, podgląd **Zasad**, pełny ekran oraz zapisywana mapa wyników **Bead Plate** z oznaczeniami par.
+
+## Craps
+
+- Kasynowa gra kościana (Vegas Rules) z pełną animacją rzutu dwóch kości 3D: lot po paraboli, odbicie od ząbkowanej ścianki stołu z efektem uderzenia, wygasające podskoki i przesuwany krążek krupiera **OFF / ON**.
+- **Come-Out Roll (OFF):** 7 lub 11 wygrywa **Pass Line** (1:1); 2 lub 3 wygrywa **Don’t Pass** (1:1); 12 to **Bar 12** (Pass przegrywa, Don’t Pass zwraca stawkę). Wynik 4, 5, 6, 8, 9 lub 10 ustala **Punkt (ON)**.
+- **Faza Punktu (ON):** ponowne wyrzucenie Punktu przed 7 rozlicza **Pass Line** i **Pass Odds**; wyrzucenie 7 (**Seven Out**) rozlicza **Don’t Pass** i **Lay Odds** oraz czyści aktywne zakłady Place/Hardways.
+- **Zakłady i wypłaty:**
+  - **Pass Line / Don’t Pass:** 1:1 (Bar 12 przy Come-Out).
+  - **Pass Odds / Lay Odds (0% przewagi kasyna):** prawdziwe kursy — Pass Odds 2:1 (4/10), 3:2 (5/9), 6:5 (6/8); Lay Odds 1:2 (4/10), 2:3 (5/9), 5:6 (6/8).
+  - **Place Bets (4/10: 9:5, 5/9: 7:5, 6/8: 7:6):** nieaktywne przy Come-Out (`OFF`), przy trafieniu wypłacają zysk do portfela i zostają na stole (prawy klik zdejmuje zakład).
+  - **Hardways (4/10: 7:1, 6/8: 9:1):** wygrywają na dublet, przegrywają na 7 lub układ easy.
+  - **Zakłady jednorzutowe:** **Field** (1:1 dla 3/4/9/10/11, 2:1 dla 2, 3:1 dla 12), **Any 7** (4:1) i **Any Craps** (7:1 dla 2/3/12).
+- Gra ma własny efekt dźwiękowy rzutu kośćmi (`audio/dice.wav`), tryb **Turbo**, historię rzutów z serią bez Seven Out, podgląd **Zasad**, pełny ekran, własny loading screen oraz bezpieczny zwrot aktywnych żetonów przy wyjściu ze stołu.
 
 ## Ruletka
 
@@ -97,10 +132,25 @@ Wymagany jest Python 3 z dołączonym Tkinterem. Na Windowsie najłatwiej pobra�
 - Rozkład trafień jest dwumianowy: przy `n` rzędach prawdopodobieństwo kieszeni `k` to `C(n,k) / 2ⁿ`. Mnożniki są symetryczne i kształtowane poziomem ryzyka; obliczenia są normalizowane do teoretycznego RTP 97% przed zaokrągleniem wypłaty do grosza. Wyższe ryzyko mocniej przesuwa potencjalną wypłatę na skraje planszy.
 - Przycisk pozostaje aktywny podczas spadania kulek, więc możesz puszczać kolejne bez czekania. Jednocześnie może lecieć do 250 kulek; stawka jest pobierana osobno przy każdym zrzucie, a każda wypłata rozlicza się niezależnie. Dostępne są opcjonalne Turbo, dźwięk, statystyki sesji i historia ostatnich wyników. Saldo, ustawienia oraz historia zapisują się we wspólnym portfelu kasyna.
 
+### Matematyka i testy
+
+Silnik gry znajduje się w `golden_seam/engine.py`, rozkłady symboli i wypłat w `golden_seam/config.py`, a deterministyczny symulator w `golden_seam/simulator.py`.
+
+```powershell
+py -m unittest discover -s tests -p 'test_golden_seam*.py' -v
+py -m golden_seam.simulator --spins 1000000 --buy-count 10000 --seed 90821
+```
+
+Raport symulatora osobno podaje RTP gry podstawowej oraz obu zakupów bonusu. Do testów można przekazać stały seed.
+
+Kalibracja seedem `90821` (1 000 000 spinów podstawowych oraz po 10 000 zakupów każdego wariantu): gra podstawowa zwróciła **96,08% RTP**, Standard Bonus **90,21%**, a Super Bonus **93,47%**. Średnia pula naturalnego bonusu wyniosła 78,94× stawki, średnia długość 10,68 spinów, a średni mnożnik końcowy ×12,68. To wynik konkretnej symulacji, nie gwarancja dla pojedynczej rozgrywki.
 
 ## Pliki
 
-- `blackjack.py` — cała aplikacja i logika gry.
+- `blackjack.py` — klasyczny Blackjack i wspólna logika stołu.
+- `double_exposure.py` — Blackjack Double Exposure (obie karty krupiera odkryte, BJ 1:1, H17, remis dla krupiera).
+- `baccarat.py` — Baccarat (Punto Banco) z tabelą 3. karty, zakładami na pary i mapą wyników Bead Plate.
+- `craps.py` — Craps (Vegas Rules) z animacją 3D rzucanych kości, krążkiem ON/OFF, Free Odds, Place, Field i Hardways.
 - `casino.py` — lobby kasyna i ruletka.
 - `slots.py` — Astral Vault.
 - `mines.py` — plansza Miny, kalkulacja mnożników i interfejs gry.

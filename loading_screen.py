@@ -13,6 +13,21 @@ THEMES = {
         "soft": "#a9c2b7", "title": "BLACKJACK",
         "subtitle": "STÓŁ 21  ·  PRZYGOTOWUJĘ ROZDANIE", "symbol": "♠",
     },
+    "double_exposure": {
+        "background": "#071a1f", "panel": "#0d3d44", "accent": "#f0c869",
+        "soft": "#8ad4d0", "title": "DOUBLE EXPOSURE",
+        "subtitle": "STÓŁ 21  ·  OBIE KARTY KRUPIERA ODKRYTE", "symbol": "♦",
+    },
+    "baccarat": {
+        "background": "#11090e", "panel": "#2a0e19", "accent": "#f0c869",
+        "soft": "#d98996", "title": "BACCARAT",
+        "subtitle": "PUNTO BANCO  ·  TASUJĘ BUT Z 8 TALII", "symbol": "♛",
+    },
+    "craps": {
+        "background": "#071814", "panel": "#0d3528", "accent": "#f5dc93",
+        "soft": "#72dfb3", "title": "CRAPS",
+        "subtitle": "STÓŁ KOŚCIANY  ·  PRZYGOTOWUJĘ KOŚCI I TOR RZUTU", "symbol": "⚄",
+    },
     "roulette": {
         "background": "#071c18", "panel": "#0d2b24", "accent": "#e4bd70",
         "soft": "#79a38e", "title": "RULETKA EUROPEJSKA",
@@ -111,6 +126,90 @@ def show_loading_screen(root: tk.Misc, theme_name: str, *, duration_ms: int = 13
                                    font=("Segoe UI", 11, "bold"))
             canvas.create_oval(cx-8, cy-8+drift, cx+8, cy+8+drift,
                                fill=theme["accent"], outline="#fff0c1")
+        elif theme_name == "double_exposure":
+            card_w, card_h = radius*.94, radius*1.30
+            spread = .24+.42*min(1.0, phase*1.45)
+            drift = math.sin(phase*math.tau)*6
+            halo = radius*(.92+.08*math.sin(phase*math.tau*2))
+            canvas.create_oval(cx-halo*1.25, cy-halo*.78+drift, cx+halo*1.25, cy+halo*.78+drift,
+                               outline=theme["soft"], width=1)
+            for side, rank, suit, color in ((-1, "A", "♦", "#d64550"),
+                                            (1, "Q", "♠", "#15262b")):
+                card_x = cx+side*radius*spread
+                card_y = cy+drift
+                angle = side*(.08+.06*min(1.0, phase*1.45))
+                ca, sa = math.cos(angle), math.sin(angle)
+                corners = []
+                for dx, dy in ((-card_w/2, -card_h/2), (card_w/2, -card_h/2),
+                               (card_w/2, card_h/2), (-card_w/2, card_h/2)):
+                    corners.extend((card_x+dx*ca-dy*sa, card_y+dx*sa+dy*ca))
+                canvas.create_polygon(*corners, fill="#fffdf7", outline=theme["accent"], width=2)
+                canvas.create_text(card_x-card_w*.27, card_y-card_h*.32, text=rank, fill=color,
+                                   font=("Segoe UI", 12, "bold"))
+                canvas.create_text(card_x, card_y+4, text=suit, fill=color,
+                                   font=("Segoe UI Symbol", 38, "bold"))
+            canvas.create_oval(cx-9, cy-9+drift, cx+9, cy+9+drift,
+                               fill=theme["panel"], outline=theme["accent"], width=2)
+            canvas.create_text(cx, cy+drift, text="♦", fill=theme["accent"],
+                               font=("Segoe UI Symbol", 11, "bold"))
+        elif theme_name == "baccarat":
+            card_w, card_h = radius*.88, radius*1.24
+            drift = math.sin(phase*math.tau)*5
+            reach = radius*(.95-.24*min(1.0, phase*1.35))
+            ring = radius*(.94+.07*math.sin(phase*math.tau*2))
+            canvas.create_oval(cx-ring*1.35, cy-ring*.84+drift, cx+ring*1.35, cy+ring*.84+drift,
+                               outline="#6e2e43", width=2)
+            for side, rank, suit, card_color, glow in (
+                (-1, "9", "♥", "#c23542", "#4e9af7"),
+                (1, "8", "♠", "#1a1f24", "#e85a68"),
+            ):
+                card_x = cx+side*reach
+                card_y = cy+drift
+                canvas.create_rectangle(card_x-card_w/2-3, card_y-card_h/2-3,
+                                        card_x+card_w/2+3, card_y+card_h/2+3,
+                                        outline=glow, width=2)
+                canvas.create_rectangle(card_x-card_w/2, card_y-card_h/2,
+                                        card_x+card_w/2, card_y+card_h/2,
+                                        fill="#fffdf7", outline=theme["accent"], width=2)
+                canvas.create_text(card_x-card_w*.28, card_y-card_h*.32, text=rank,
+                                   fill=card_color, font=("Segoe UI", 12, "bold"))
+                canvas.create_text(card_x, card_y+4, text=suit,
+                                   fill=card_color, font=("Segoe UI Symbol", 34, "bold"))
+            canvas.create_oval(cx-24, cy-24+drift, cx+24, cy+24+drift,
+                               fill="#2b0f1b", outline=theme["accent"], width=2)
+            canvas.create_text(cx, cy+drift, text="♛", fill=theme["accent"],
+                               font=("Segoe UI Symbol", 21, "bold"))
+        elif theme_name == "craps":
+            die_size = radius*.68
+            pips_map = {
+                5: ((-.25, -.25), (.25, -.25), (0, 0), (-.25, .25), (.25, .25)),
+                2: ((-.25, -.25), (.25, .25)),
+                6: ((-.25, -.27), (.25, -.27), (-.25, 0), (.25, 0), (-.25, .27), (.25, .27)),
+                4: ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25)),
+            }
+            arc_r = radius*1.32
+            canvas.create_oval(cx-arc_r, cy-radius*.78, cx+arc_r, cy+radius*.78,
+                               outline="#235c47", width=2)
+            for idx, (offset_x, face_seq) in enumerate(((-.56, (2, 4, 5)), (.56, (6, 4, 2)))):
+                bounce = abs(math.sin(phase*math.tau*1.5+idx*.7))*(1.0-.45*phase)
+                dx = cx+offset_x*radius*(1.15-.25*phase)
+                dy = cy-bounce*radius*.52
+                ang = (1.0-phase)*(3.2 if idx == 0 else -3.2)+(idx*2-1)*.12
+                ca, sa = math.cos(ang), math.sin(ang)
+                half = die_size/2
+                sh_r = half*(.92-.18*bounce)
+                canvas.create_oval(dx-sh_r+4, cy+half*.62-sh_r*.36,
+                                   dx+sh_r+4, cy+half*.62+sh_r*.36,
+                                   fill="#04120d", outline="")
+                corners = []
+                for px, py in ((-half, -half), (half, -half), (half, half), (-half, half)):
+                    corners.extend((dx+px*ca-py*sa, dy+px*sa+py*ca))
+                canvas.create_polygon(*corners, fill="#c92434", outline=theme["accent"], width=2)
+                face = face_seq[min(len(face_seq)-1, int(phase*len(face_seq)))]
+                pr = max(3.0, die_size*.085)
+                for ox, oy in pips_map[face]:
+                    px, py = dx+(ox*die_size)*ca-(oy*die_size)*sa, dy+(ox*die_size)*sa+(oy*die_size)*ca
+                    canvas.create_oval(px-pr, py-pr, px+pr, py+pr, fill="#fffaf0", outline="")
         elif theme_name == "roulette":
             canvas.create_oval(cx-radius-12, cy-radius-12, cx+radius+12, cy+radius+12,
                                fill="#472b19", outline=theme["accent"], width=3)

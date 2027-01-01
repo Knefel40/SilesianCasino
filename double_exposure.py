@@ -4,8 +4,14 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from blackjack import BlackjackApp, Hand, play_effect
+from blackjack import BlackjackApp, GOLD, Hand, play_effect
 from loading_screen import show_loading_screen
+
+DOUBLE_EXPOSURE_FELT = "#0d3d44"
+DOUBLE_EXPOSURE_BORDER = "#39727a"
+DOUBLE_EXPOSURE_RULE_TEXT = (
+    "BJ 1:1  ·  REMIS DLA KRUPIERA (OPRÓCZ BJ)  ·  PODWÓJ TWARDĄ 9–11  ·  H17"
+)
 
 
 class DoubleExposureApp(BlackjackApp):
@@ -14,6 +20,7 @@ class DoubleExposureApp(BlackjackApp):
     def build_ui(self):
         super().build_ui()
         self.root.title("Double Exposure Blackjack · Stół 21")
+        self.table.configure(bg=DOUBLE_EXPOSURE_FELT, highlightbackground=DOUBLE_EXPOSURE_BORDER)
         children = self.root.winfo_children()
         if children:
             for child in children[0].winfo_children():
@@ -25,8 +32,8 @@ class DoubleExposureApp(BlackjackApp):
                         child.configure(text="STÓŁ 21   ·   OBIE KARTY KRUPIERA ODKRYTE")
         if len(children) > 3:
             for child in children[3].winfo_children():
-                if isinstance(child, tk.Label):
-                    child.configure(text="BJ 1:1  ·  REMIS DLA KRUPIERA*  ·  PODWÓJ TWARDĄ 9–11  ·  H17")
+                if isinstance(child, tk.Label) and child is not self.status:
+                    child.configure(text=DOUBLE_EXPOSURE_RULE_TEXT)
 
     def show_splash(self):
         self.loading_splash = show_loading_screen(self.root, "double_exposure", duration_ms=1450)
@@ -75,6 +82,20 @@ class DoubleExposureApp(BlackjackApp):
 
     def draw(self):
         super().draw()
+        if hasattr(self, "table") and self.table.winfo_exists():
+            width, height = self.table.winfo_width(), self.table.winfo_height()
+            if width >= 100 and height >= 420:
+                banner_y = min(184, max(168, height * 0.34))
+                self.table.create_text(
+                    width / 2, banner_y,
+                    text="DOUBLE EXPOSURE   ·   OBIE KARTY KRUPIERA ODKRYTE",
+                    fill="#5da3a8", font=("Segoe UI", 8, "bold"), tags="ui",
+                )
+                if self.dealer.cards and self.dealer.soft() and self.dealer.value() == 17:
+                    self.table.create_text(
+                        width / 2 + 46, 151, text="SOFT · DOBIERA",
+                        fill=GOLD, font=("Segoe UI", 8, "bold"), anchor="w", tags="ui",
+                    )
         if not hasattr(self, "buttons"):
             return
         hand = self.hands[self.hand_idx] if self.phase == "playing" and not self.animating else None
@@ -89,11 +110,10 @@ class DoubleExposureApp(BlackjackApp):
             self.message = "W Double Exposure możesz podwoić tylko twardą 9, 10 lub 11 przed splitem."
             self.draw()
             return
-        if key == "split" and self.can_split(hand):
-            first_rank, second_rank = hand.cards[0][0], hand.cards[1][0]
-            if first_rank != second_rank and self.rank_value(first_rank) == self.rank_value(second_rank):
+        if key == "split":
+            if self.can_split(hand):
                 self.split_current_hand()
-                return
+            return
         return super().action(key)
 
     def split_current_hand(self):
@@ -115,6 +135,17 @@ class DoubleExposureApp(BlackjackApp):
         )
         self.draw()
 
+    def after_split(self):
+        self.animating = False
+        first, second = self.hands[self.hand_idx:self.hand_idx + 2]
+        if first.cards[0][0] == second.cards[0][0] == "A":
+            first.done = second.done = True
+            first.split_aces = second.split_aces = True
+            self.advance_hand()
+        elif first.value() == 21:
+            self.advance_hand()
+        self.draw()
+
     def finish_round(self):
         if self.phase == "finished":
             return
@@ -125,7 +156,8 @@ class DoubleExposureApp(BlackjackApp):
 
         def dealer_step():
             dealer_total = self.dealer.value()
-            needs_card = any(hand.value() <= 21 for hand in self.hands) and (
+            active_non_bj = any(hand.value() <= 21 and not hand.blackjack() for hand in self.hands)
+            needs_card = active_non_bj and (
                 dealer_total < 17 or (dealer_total == 17 and self.dealer.soft())
             )
             if needs_card:
@@ -184,3 +216,11 @@ class DoubleExposureApp(BlackjackApp):
         if net_result > 0:
             play_effect("win")
             self.show_win_banner(net_result)
+
+
+if __name__ == "__main__":
+    from casino import CasinoApp
+
+    app_root = tk.Tk()
+    CasinoApp(app_root)
+    app_root.mainloop()
